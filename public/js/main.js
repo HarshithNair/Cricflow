@@ -356,10 +356,16 @@ function hydrateAnalysisSuite(data) {
     decisionText.innerText = data.decision;
     detailText.innerText = data.banner_msg || `${data.decision} CONFIRMED`;
     
+    // Reset animations
+    decisionText.classList.remove("animate-verdict-out", "animate-verdict-notout");
+    void decisionText.offsetWidth; // Force reflow to restart animation
+    
     if (data.decision === "OUT") {
-        banner.className = "bg-brandRed text-white rounded-2xl p-5 shadow-lg flex flex-col relative overflow-hidden transition-all duration-300";
+        banner.className = "bg-brandRed text-white rounded-2xl p-6 shadow-lg flex flex-col items-center justify-center relative overflow-hidden transition-all duration-500 min-h-[240px] glow-red border border-red-500/20";
+        decisionText.className = "text-5xl md:text-7xl lg:text-9xl font-black font-barlow tracking-widest leading-none text-white select-none uppercase drop-shadow-md animate-verdict-out";
     } else {
-        banner.className = "bg-brandGreen text-brandBlue rounded-2xl p-5 shadow-lg flex flex-col relative overflow-hidden transition-all duration-300";
+        banner.className = "bg-brandGreen text-brandBlue rounded-2xl p-6 shadow-lg flex flex-col items-center justify-center relative overflow-hidden transition-all duration-500 min-h-[240px] glow-green border border-emerald-400/20";
+        decisionText.className = "text-5xl md:text-7xl lg:text-9xl font-black font-barlow tracking-widest leading-none text-brandBlue select-none uppercase drop-shadow-md animate-verdict-notout";
     }
 
     // Detail Cards Hydration
