@@ -9,7 +9,18 @@ from typing import Optional
 from core.mock_data import SCENARIOS
 from core.engine import CricFlowEngine
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(title="CricFlow API Backend", version="2.4")
+
+# Configure CORS to allow static frontends (e.g. GitHub Pages or file://) to access the backend APIs
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Global live scoreboard simulation state
 class LiveScoreState:

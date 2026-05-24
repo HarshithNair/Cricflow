@@ -4,6 +4,13 @@ let liveScoreIntervalId = null;
 let currentTab = 'home';
 let transitionTriggered = false;
 
+// Helper to get the correct API URL (resolves to local backend if running static frontend elsewhere)
+function getApiUrl(path) {
+    const isLocalHost = window.location.origin.includes("localhost") || window.location.origin.includes("127.0.0.1");
+    // If not running locally on port 8000, fall back to targeting localhost:8000
+    return isLocalHost ? path : `http://localhost:8000${path}`;
+}
+
 // Initialize on page load
 document.addEventListener("DOMContentLoaded", () => {
     setupScrollTrigger();
@@ -175,7 +182,7 @@ function switchToTab(tabId) {
 // 3. BROADCAST SCOREBOARD TICKER POLLING
 function startScoreboardPolling() {
     const pollScore = () => {
-        fetch("/api/live-score")
+        fetch(getApiUrl("/api/live-score"))
             .then(res => res.json())
             .then(data => {
                 document.getElementById("live-score-str").innerText = data.score_str;
@@ -193,7 +200,7 @@ function startScoreboardPolling() {
 
 // Initialize stadium map with live radar SVG from backend
 function initializeStadiumScan() {
-    fetch("/api/analyze", {
+    fetch(getApiUrl("/api/analyze"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario_id: "caught_behind" })
@@ -335,7 +342,7 @@ function triggerDigitFlipOverlay(reqBody) {
     setTimeout(() => {
         clearInterval(progressInterval);
         
-        fetch("/api/analyze", {
+        fetch(getApiUrl("/api/analyze"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(reqBody)
@@ -454,7 +461,7 @@ function setupReportDownloads(data) {
     // PDF download fetch
     newPdfBtn.addEventListener("click", () => {
         showToast("⏳ Compiling official PDF report...");
-        fetch("/api/generate-report", {
+        fetch(getApiUrl("/api/generate-report"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data)
