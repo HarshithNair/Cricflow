@@ -38,12 +38,33 @@ function setupScrollTrigger() {
         triggerWicketBurstTransition();
     });
 
-    // Trigger on scroll past 150px
+    // Trigger on scroll past 30px (reduced threshold for quicker response)
     window.addEventListener("scroll", () => {
-        if (window.scrollY > 150 && !transitionTriggered) {
+        if (window.scrollY > 30 && !transitionTriggered) {
             triggerWicketBurstTransition();
         }
     });
+
+    // Mouse wheel event detection (works even if page is lock-viewported without scrollbar)
+    window.addEventListener("wheel", (e) => {
+        if (e.deltaY > 30 && !transitionTriggered) {
+            triggerWicketBurstTransition();
+        }
+    }, { passive: true });
+
+    // Touch swipe gesture support for mobile/touch screens
+    let touchStartY = 0;
+    window.addEventListener("touchstart", (e) => {
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+        const touchEndY = e.touches[0].clientY;
+        const diffY = touchStartY - touchEndY; // swipe up
+        if (diffY > 40 && !transitionTriggered) {
+            triggerWicketBurstTransition();
+        }
+    }, { passive: true });
 }
 
 function triggerWicketBurstTransition() {
@@ -105,6 +126,7 @@ function triggerWicketBurstTransition() {
         // Reset window scroll coordinate
         window.scrollTo(0, 0);
         document.body.style.overflow = "auto";
+        document.body.classList.remove("min-h-[115vh]");
         
         // Fade out transition overlay
         overlay.classList.remove("opacity-100", "pointer-events-auto");

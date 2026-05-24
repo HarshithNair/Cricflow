@@ -123,7 +123,7 @@
         }
         
         body {
-            background-image: url('/public/background.png');
+            background-image: url('background.png');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -244,12 +244,12 @@
         }
     </style>
 </head>
-<body class="bg-canvasBg font-sans overflow-x-hidden">
+<body class="bg-canvasBg font-sans overflow-x-hidden min-h-[115vh]">
 
     <!-- SCREEN 1: SPLASH HERO PAGE (Initial 100vh) -->
     <section id="splash-screen" class="fixed inset-0 w-full h-full flex flex-col items-center justify-center z-50 transition-transform duration-700 ease-in-out overflow-hidden">
         <!-- Cinematic Panning Background -->
-        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat animate-ken-burns z-0" style="background-image: url('/public/background.png');"></div>
+        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat animate-ken-burns z-0" style="background-image: url('background.png');"></div>
         <div class="absolute inset-0 bg-brandBlue/35 z-0"></div> <!-- subtle navy overlay -->
 
         <!-- Main Logo Centerpiece -->
@@ -259,7 +259,7 @@
             <div class="relative mb-6 flex items-center justify-center w-24 h-24">
                 <div class="absolute w-24 h-24 rounded-3xl bg-[#FFD600] opacity-40 animate-radar-ping"></div>
                 <div class="absolute w-24 h-24 rounded-3xl bg-[#00E676] opacity-35 animate-radar-ping" style="animation-delay: 1.5s;"></div>
-                <img src="/public/logo.jpg" alt="CricFlow Logo" class="relative z-10 w-24 h-24 rounded-3xl object-cover shadow-2xl border border-white/20 transform hover:rotate-6 transition-transform duration-300" />
+                <img src="logo.jpg" alt="CricFlow Logo" class="relative z-10 w-24 h-24 rounded-3xl object-cover shadow-2xl border border-white/20 transform hover:rotate-6 transition-transform duration-300" />
                 
                 <!-- Looping Bat and Ball absolute elements -->
                 <!-- Ball -->
@@ -376,7 +376,7 @@
                 
                 <!-- Live Score Center -->
                 <div class="flex items-center gap-4">
-                    <img src="/public/logo.jpg" alt="CricFlow Logo" class="w-12 h-12 rounded-xl object-cover border border-gray-100 shadow-sm" />
+                    <img src="logo.jpg" alt="CricFlow Logo" class="w-12 h-12 rounded-xl object-cover border border-gray-100 shadow-sm" />
                     <div class="bg-brandBlue text-white text-xs font-black tracking-widest px-3 py-1.5 rounded-lg font-barlow">
                         LIVE
                     </div>
@@ -725,6 +725,6 @@
     </div>
 
     <!-- Frontend logic script -->
-    <script src="/public/js/main.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>

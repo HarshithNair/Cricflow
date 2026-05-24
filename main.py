@@ -134,6 +134,9 @@ def read_payment():
         return FileResponse(payment_path)
     return {"status": "Payment page is missing in public/"}
 
+# Mount static files at root for root-relative paths when running locally
+app.mount("/", StaticFiles(directory="public"), name="root_static")
+
 if __name__ == "__main__":
     import uvicorn
     # Start on port 8000
