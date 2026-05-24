@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CricFlow - AI Cricket Officiating Center</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,700;0,900;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playball&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        barlow: ['Barlow Condensed', 'sans-serif'],
+                        sans: ['DM Sans', 'sans-serif'],
+                        curveball: ['Playball', 'cursive'],
+                    },
+                    colors: {
+                        brandBlue: '#0F263E',
+                        brandGreen: '#00E676',
+                        brandRed: '#FF1744',
+                        canvasBg: '#EEF2F7',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Keyframe Animations -->
+    <style>
+        /* Custom Animations */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2s infinite;
+        }
+
+        /* Wicket burst sweep */
+        @keyframes ball-sweep {
+            0% { transform: translate(-300px, 40px) scale(0.6); opacity: 0; }
+            30% { opacity: 1; }
+            70% { transform: translate(150px, -20px) scale(1); }
+            80% { transform: translate(195px, 0px) scale(1.1); }
+            100% { transform: translate(450px, 50px) scale(0.9); opacity: 0; }
+        }
+        .ball-action {
+            animation: ball-sweep 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes left-bail-fly {
+            0% { transform: translate(0, 0) rotate(0); }
+            70% { transform: translate(-20px, -80px) rotate(-120deg); }
+            100% { transform: translate(-45px, -150px) rotate(-240deg); opacity: 0; }
+        }
+        .left-bail-action {
+            animation: left-bail-fly 1s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+            transform-origin: left bottom;
+        }
+
+        @keyframes right-bail-fly {
+            0% { transform: translate(0, 0) rotate(0); }
+            70% { transform: translate(20px, -90px) rotate(140deg); }
+            100% { transform: translate(50px, -160px) rotate(280deg); opacity: 0; }
+        }
+        .right-bail-action {
+            animation: right-bail-fly 1s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+            transform-origin: right bottom;
+        }
+
+        @keyframes stump-shake {
+            0%, 100% { transform: rotate(0); }
+            30% { transform: rotate(-5deg); }
+            60% { transform: rotate(4deg); }
+            80% { transform: rotate(-2deg); }
+        }
+        .stump-action {
+            animation: stump-shake 0.8s ease-in-out forwards;
+        }
+
+        /* Split digit scoreboard flip animation */
+        @keyframes digit-spin {
+            0% { transform: rotateX(0deg); }
+            50% { transform: rotateX(-90deg); background-color: #0b1a2a; }
+            100% { transform: rotateX(0deg); }
+        }
+        .digit-flip {
+            animation: digit-spin 0.4s ease-in-out;
+            perspective: 200px;
+        }
+
+        /* Flash overlay */
+        @keyframes flash-fade {
+            0% { opacity: 0; }
+            40% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .flash-action {
+            animation: flash-fade 0.8s ease-in-out forwards;
+        }
+
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        
+        body {
+            background-image: url('/public/background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* Ken Burns zoom/pan on stadium bg */
+        @keyframes kenBurns {
+            0%, 100% { transform: scale(1.02) translate(0, 0); }
+            50% { transform: scale(1.10) translate(-15px, -10px); }
+        }
+        .animate-ken-burns {
+            animation: kenBurns 24s ease-in-out infinite;
+        }
+
+        /* Metallic shine text effect */
+        @keyframes textShine {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+        .shine-text {
+            background: linear-gradient(120deg, #ffffff 30%, #FFD600 50%, #ffffff 70%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShine 5s linear infinite;
+            display: inline-block;
+        }
+
+        /* Radar ping scan waves */
+        @keyframes radarPing {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        .animate-radar-ping {
+            animation: radarPing 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+
+        /* Looping Bat and Ball animation */
+        @keyframes loop-ball {
+            0% { transform: translate(-1300px, 700px) scale(0.6); opacity: 0; }
+            10% { opacity: 1; }
+            30% { transform: translate(0px, 0px) scale(1); } /* Collide at center */
+            31% { transform: translate(24px, -24px) scale(1.05); }
+            35% { transform: translate(200px, -200px) scale(1); }
+            55% { transform: translate(1600px, -1200px) scale(0.7); opacity: 0; }
+            100% { transform: translate(1600px, -1200px) scale(0.7); opacity: 0; }
+        }
+        .anim-loop-ball {
+            animation: loop-ball 4s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+        }
+
+        @keyframes loop-bat {
+            0% { transform: translate(600px, -600px) rotate(65deg); opacity: 0; }
+            15% { opacity: 1; }
+            28% { transform: translate(25px, -25px) rotate(15deg); }
+            30% { transform: translate(-50px, 50px) rotate(-15deg); } /* Swing through center */
+            45% { transform: translate(-400px, 400px) rotate(-55deg); opacity: 0; }
+            100% { transform: translate(-400px, 400px) rotate(-55deg); opacity: 0; }
+        }
+        .anim-loop-bat {
+            animation: loop-bat 4s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+        }
+
+        @keyframes loop-spark {
+            0%, 28% { transform: scale(0.1); opacity: 0; }
+            30% { transform: scale(5); opacity: 1; }
+            35% { transform: scale(8); opacity: 0; }
+            100% { opacity: 0; }
+        }
+        .anim-loop-spark {
+            animation: loop-spark 4s ease-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-canvasBg font-sans overflow-x-hidden">
+
+    <!-- SCREEN 1: SPLASH HERO PAGE (Initial 100vh) -->
+    <section id="splash-screen" class="fixed inset-0 w-full h-full flex flex-col items-center justify-center z-50 transition-transform duration-700 ease-in-out overflow-hidden">
+        <!-- Cinematic Panning Background -->
+        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat animate-ken-burns z-0" style="background-image: url('/public/background.png');"></div>
+        <div class="absolute inset-0 bg-brandBlue/35 z-0"></div> <!-- subtle navy overlay -->
+
+        <!-- Main Logo Centerpiece -->
+        <div class="relative z-10 flex flex-col items-center select-none text-center px-4">
+            
+            <!-- Radar ping scan waves around the logo -->
+            <div class="relative mb-6 flex items-center justify-center w-24 h-24">
+                <div class="absolute w-24 h-24 rounded-3xl bg-[#FFD600] opacity-40 animate-radar-ping"></div>
+                <div class="absolute w-24 h-24 rounded-3xl bg-[#00E676] opacity-35 animate-radar-ping" style="animation-delay: 1.5s;"></div>
+                <img src="/public/logo.jpg" alt="CricFlow Logo" class="relative z-10 w-24 h-24 rounded-3xl object-cover shadow-2xl border border-white/20 transform hover:rotate-6 transition-transform duration-300" />
+                
+                <!-- Looping Bat and Ball absolute elements -->
+                <!-- Ball -->
+                <div class="absolute z-20 w-40 h-40 anim-loop-ball pointer-events-none" style="top: -32px; left: -32px;">
+                    <svg viewBox="0 0 40 40" class="w-full h-full">
+                        <circle cx="20" cy="20" r="14" fill="#FF1744" stroke="#991B1B" stroke-width="2" />
+                        <path d="M 12 12 Q 20 20 28 28" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="2 1" />
+                    </svg>
+                </div>
+                
+                <!-- Bat -->
+                <div class="absolute z-20 w-[640px] h-[640px] anim-loop-bat pointer-events-none" style="top: -432px; left: -272px; transform-origin: 50% 50%;">
+                    <svg viewBox="0 0 200 200" class="w-full h-full">
+                        <g transform="translate(100,100) rotate(45) translate(-15,-100)">
+                            <rect x="11" y="0" width="8" height="50" fill="#E2E8F0" stroke="#0F263E" stroke-width="1.5" rx="2" />
+                            <line x1="11" y1="15" x2="19" y2="15" stroke="#0F263E" stroke-width="1.5" />
+                            <line x1="11" y1="30" x2="19" y2="30" stroke="#0F263E" stroke-width="1.5" />
+                            <path d="M 4 50 L 26 50 L 28 150 C 28 155 2 155 2 150 Z" fill="#D97706" stroke="#78350F" stroke-width="2" />
+                            <path d="M 15 50 L 15 148" stroke="#F59E0B" stroke-width="1.5" />
+                        </g>
+                    </svg>
+                </div>
+                
+                <!-- Spark -->
+                <div class="absolute z-30 w-80 h-80 anim-loop-spark pointer-events-none" style="top: -112px; left: -112px;">
+                    <svg viewBox="0 0 60 60" class="w-full h-full">
+                        <circle cx="30" cy="30" r="3" fill="#FFD600" />
+                        <path d="M 30 30 L 10 10 M 30 30 L 50 10 M 30 30 L 50 50 M 30 30 L 10 50 M 30 30 L 30 5 M 30 30 L 30 55 M 30 30 L 5 30 M 30 30 L 55 30" stroke="#FFD600" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+
+            <h1 class="text-[9.5rem] font-normal font-curveball tracking-wide leading-none drop-shadow-2xl mb-4 select-none">
+                <span class="shine-text">CricFlow</span>
+            </h1>
+            <p class="text-xs text-white/90 font-bold uppercase tracking-widest mt-2 max-w-sm drop-shadow">
+                Automated Cricket Officiating & Multi-Modal Calculation Matrix
+            </p>
+        </div>
+
+        <!-- Scroll Hook -->
+        <div id="scroll-trigger" class="absolute bottom-12 z-10 flex flex-col items-center gap-2 cursor-pointer animate-bounce-slow text-white/70 hover:text-white transition-colors duration-200">
+            <span class="text-xs font-black tracking-widest uppercase font-barlow">🏏 Scroll Down or Click to Enter Match Control</span>
+            <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+        </div>
+    </section>
+
+    <!-- WICKET BURST TRANSITION OVERLAY -->
+    <div id="wicket-burst-overlay" class="fixed inset-0 bg-brandBlue/95 z-[60] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div class="relative flex flex-col items-center">
+            <!-- Animated Stumps SVG -->
+            <svg id="animation-stumps-svg" viewBox="0 0 400 300" class="w-96 h-72">
+                <!-- Ground Grass line -->
+                <line x1="50" y1="260" x2="350" y2="260" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                <line x1="80" y1="260" x2="320" y2="260" stroke="#00E676" stroke-width="2" stroke-opacity="0.3" stroke-linecap="round" />
+                
+                <!-- Stumps -->
+                <g id="stump-group">
+                    <rect id="stump-l" x="145" y="80" width="10" height="180" fill="#E2E8F0" rx="3" />
+                    <rect id="stump-m" x="195" y="80" width="10" height="180" fill="#E2E8F0" rx="3" />
+                    <rect id="stump-r" x="245" y="80" width="10" height="180" fill="#E2E8F0" rx="3" />
+                </g>
+                
+                <!-- Bails -->
+                <rect id="bail-l" x="140" y="72" width="58" height="8" fill="#FF1744" rx="2" />
+                <rect id="bail-r" x="202" y="72" width="58" height="8" fill="#FF1744" rx="2" />
+                
+                <!-- The Ball -->
+                <circle id="anim-ball" cx="-40" cy="120" r="14" fill="#FF1744" stroke="#991B1B" stroke-width="2" />
+            </svg>
+            <h3 id="burst-text" class="text-white font-barlow font-black text-2xl tracking-widest mt-4 opacity-0 transition-opacity duration-200">AI PIPELINE SYNCED</h3>
+        </div>
+    </div>
+
+    <!-- FLASH TRANSITION LAYER -->
+    <div id="flash-overlay" class="fixed inset-0 bg-white z-[70] opacity-0 pointer-events-none"></div>
+
+    <!-- MOCK DIGIT FLIP RESOLVER OVERLAY (ANALYSIS RUNNING STATE) -->
+    <div id="digit-flip-overlay" class="fixed inset-0 bg-brandBlue/90 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl flex flex-col items-center text-center">
+            <h3 class="text-brandBlue font-barlow font-black text-2xl tracking-wider mb-6">COMPILING DECISION VECTORS</h3>
+            
+            <!-- Flipping Digits Block -->
+            <div class="flex gap-4 mb-6">
+                <!-- Digit 1 -->
+                <div class="w-16 h-20 bg-brandBlue text-white text-4xl font-black font-barlow flex items-center justify-center rounded-xl relative shadow-md overflow-hidden">
+                    <span id="digit-1" class="relative z-10">0</span>
+                    <div class="absolute inset-y-1/2 left-0 right-0 border-t border-black/30"></div>
+                </div>
+                <!-- Digit 2 -->
+                <div class="w-16 h-20 bg-brandBlue text-white text-4xl font-black font-barlow flex items-center justify-center rounded-xl relative shadow-md overflow-hidden">
+                    <span id="digit-2" class="relative z-10">0</span>
+                    <div class="absolute inset-y-1/2 left-0 right-0 border-t border-black/30"></div>
+                </div>
+                <!-- % Sign -->
+                <div class="w-16 h-20 bg-brandBlue/10 text-brandBlue text-4xl font-black font-barlow flex items-center justify-center rounded-xl relative border border-gray-200">
+                    %
+                </div>
+            </div>
+            
+            <!-- Status messages -->
+            <p id="digit-status-text" class="text-xs font-bold text-gray-500 uppercase tracking-widest">Hydrating multi-modal metrics...</p>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: THE MULTI-PAGE STADIUM COCKPIT (Main View) -->
+    <div id="dashboard-cockpit" class="min-h-screen bg-transparent flex flex-col font-sans select-none pb-8 hidden">
+        
+        <!-- DOMINANT LIVE MATCH CENTER (Broadcast-Style Header) -->
+        <header class="w-full px-4 mt-4">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-md p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                
+                <!-- Live Score Center -->
+                <div class="flex items-center gap-4">
+                    <img src="/public/logo.jpg" alt="CricFlow Logo" class="w-12 h-12 rounded-xl object-cover border border-gray-100 shadow-sm" />
+                    <div class="bg-brandBlue text-white text-xs font-black tracking-widest px-3 py-1.5 rounded-lg font-barlow">
+                        LIVE
+                    </div>
+                    <div>
+                        <h2 id="live-score-str" class="text-3xl font-black font-barlow tracking-wider text-brandBlue leading-none">
+                            RCB 182/4 (17.4)
+                        </h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandGreen opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-brandGreen"></span>
+                            </span>
+                            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                                live ipl stream broadcast
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Current Match Details -->
+                <div class="flex gap-8 items-center text-xs">
+                    <div>
+                        <span class="text-[9px] uppercase font-bold tracking-wider text-gray-400 block">Striker on Crease</span>
+                        <span id="live-striker" class="font-extrabold text-brandBlue">Virat Kohli</span>
+                    </div>
+                    <div>
+                        <span class="text-[9px] uppercase font-bold tracking-wider text-gray-400 block">Non-Striker</span>
+                        <span id="live-nonstriker" class="font-extrabold text-brandBlue">Dinesh Karthik</span>
+                    </div>
+                    <div class="border-l border-gray-200 pl-8">
+                        <span class="text-[9px] uppercase font-bold tracking-wider text-gray-400 block">Active Bowler</span>
+                        <span id="live-bowler" class="font-extrabold text-brandBlue">Mohammed Siraj</span>
+                    </div>
+                </div>
+
+                <!-- Analyze Last Ball CTA -->
+                <div>
+                    <button id="analyze-last-ball-btn" class="transition-all duration-200 transform hover:scale-105 bg-brandBlue text-white text-xs font-black tracking-wider uppercase font-barlow px-6 py-3 rounded-xl shadow-md hover:bg-slate-800">
+                        🎯 Analyze Last Ball
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- PERSISTENT SUB-MENU NAVIGATION -->
+        <nav class="w-full px-4 mt-4 sticky top-0 z-40">
+            <div class="bg-white/70 backdrop-blur-md border border-white/50 rounded-2xl p-2 shadow-sm flex justify-center md:justify-start gap-2">
+                <button data-tab="home" class="nav-tab transition-all duration-200 px-6 py-2.5 rounded-xl font-black text-xs tracking-wider font-barlow uppercase bg-brandBlue text-white shadow-md">
+                    Home Ingest
+                </button>
+                <button data-tab="analysis" class="nav-tab transition-all duration-200 px-6 py-2.5 rounded-xl font-black text-xs tracking-wider font-barlow uppercase text-brandBlue hover:bg-gray-50 border border-transparent">
+                    Analysis Suite
+                </button>
+                <button data-tab="reports" class="nav-tab transition-all duration-200 px-6 py-2.5 rounded-xl font-black text-xs tracking-wider font-barlow uppercase text-brandBlue hover:bg-gray-50 border border-transparent">
+                    Audit Reports
+                </button>
+                <button data-tab="pricing" class="nav-tab transition-all duration-200 px-6 py-2.5 rounded-xl font-black text-xs tracking-wider font-barlow uppercase text-brandBlue hover:bg-gray-50 border border-transparent">
+                    Pricing & Passes
+                </button>
+            </div>
+        </nav>
+
+        <!-- VIEW STATES / TAB SECTIONS -->
+        <main class="flex-1 px-4 mt-4 min-h-0">
+            
+            <!-- TAB A: HOME INGEST DECK -->
+            <section id="view-home" class="tab-view flex flex-col md:flex-row gap-6">
+                <!-- Ingest Controller Deck (Left 40%) -->
+                <div class="w-full md:w-[40%] flex flex-col gap-6">
+                    <!-- Dropzone -->
+                    <div id="dropzone" class="bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-6 shadow-lg flex flex-col items-center justify-center text-center cursor-pointer relative group min-h-[220px]">
+                        <input type="file" id="media-upload" accept="video/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
+                        <div class="w-16 h-16 rounded-full bg-canvasBg flex items-center justify-center text-3xl mb-4 group-hover:bg-[#EBF5EE] transition-colors duration-200 border border-gray-200/40">
+                            🏏
+                        </div>
+                        <p id="upload-main-text" class="text-sm font-black text-brandBlue">Drag & Drop Match Video</p>
+                        <p id="upload-sub-text" class="text-xs text-gray-400 mt-1">or click to browse local video clips (MP4/MOV)</p>
+                        <p id="upload-status" class="text-xs font-bold text-brandGreen mt-2 hidden"></p>
+                        <div class="absolute inset-2 border border-dashed border-gray-200 rounded-xl pointer-events-none group-hover:border-brandBlue transition-colors duration-200 z-10"></div>
+                    </div>
+
+                    <!-- YouTube Ingest -->
+                    <div class="bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-6 shadow-lg flex flex-col gap-3">
+                        <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest font-barlow">YouTube Feed Link</h3>
+                        <div class="flex gap-2">
+                            <input type="text" id="youtube-url" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 bg-canvasBg border border-gray-200 px-4 py-2.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-brandBlue" />
+                            <button id="youtube-ingest-btn" class="transition-all duration-200 transform hover:scale-105 bg-brandBlue text-white px-5 py-2.5 rounded-xl text-xs font-black font-barlow tracking-wider whitespace-nowrap uppercase">
+                                Ingest Link
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Run Analysis Trigger -->
+                    <button id="run-analysis-btn" class="transition-all duration-200 transform hover:scale-105 w-full py-4 bg-brandBlue hover:bg-slate-800 text-white font-black font-barlow tracking-widest text-lg rounded-2xl shadow-lg flex items-center justify-center gap-2">
+                        ⚡ RUN CRICFLOW ANALYSIS
+                    </button>
+                </div>
+
+                <!-- Live Stadium Scan Visualization (Right 60%) -->
+                <div class="w-full md:w-[60%] bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-6 shadow-lg flex flex-col justify-between min-h-[300px]">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest font-barlow">Stadium Field Scan Matrix</h3>
+                        <span class="text-[9px] px-2 py-0.5 rounded font-black bg-canvasBg text-brandBlue uppercase font-barlow tracking-wider">STADIUM MAP</span>
+                    </div>
+                    <div id="stadium-svg-container" class="flex-1 flex items-center justify-center max-w-lg mx-auto w-full">
+                        <!-- Loaded dynamically via JS -->
+                        <div class="text-gray-300 text-center py-12">
+                            <span class="text-5xl">🏟️</span>
+                            <p class="text-xs font-bold mt-2">Awaiting stadium scan initialization...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB B: ANALYSIS SUITE VIEW -->
+            <section id="view-analysis" class="tab-view hidden flex flex-col gap-6">
+                <!-- Large Status Verdict Banner -->
+                <div id="verdict-banner" class="bg-white rounded-2xl p-5 shadow-lg flex flex-col relative overflow-hidden transition-all duration-300">
+                    <span class="text-xs font-black tracking-widest font-barlow text-gray-400 uppercase">AI OFFICIAL DECISION</span>
+                    <h2 id="verdict-decision-text" class="text-4xl font-extrabold font-barlow tracking-wider leading-none mt-1 text-brandBlue">
+                        AWAITING INGEST
+                    </h2>
+                    <p id="verdict-detail-text" class="text-xs font-semibold text-gray-400 mt-1 uppercase tracking-wide">
+                        Please initiate an analysis scenario from the ingest dashboard.
+                    </p>
+                </div>
+
+                <!-- 4-Card Grid & Moment of Truth Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left: 4-Card Grid (Span 2) -->
+                    <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Card 1: OCR Context -->
+                        <div class="bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest font-barlow">1. OCR MATCH STATE</h4>
+                                <span class="text-[8px] bg-brandGreen/10 text-brandGreen font-bold px-1.5 py-0.5 rounded">LOCKED</span>
+                            </div>
+                            <div class="flex items-center gap-3 my-2">
+                                <span class="text-3xl">📝</span>
+                                <div>
+                                    <p id="ocr-desc" class="text-xs font-extrabold text-brandBlue leading-tight">No active match parameters parsed.</p>
+                                    <span class="text-[9px] text-gray-400 uppercase font-bold tracking-wider">delivery context</span>
+                                </div>
+                            </div>
+                            <div class="border-t border-gray-100 pt-3 mt-2 text-[10px] text-gray-400 font-semibold uppercase">
+                                system OCR calibration status: active
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Acoustic Waveform -->
+                        <div class="bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest font-barlow">2. ACOUSTIC SPECTROGRAM</h4>
+                                <span class="text-[8px] bg-brandGreen/10 text-brandGreen font-bold px-1.5 py-0.5 rounded">192 kHz FEED</span>
+                            </div>
+                            <div id="acoustic-wave-container" class="w-full flex items-center justify-center my-1 bg-brandBlue/5 rounded-xl p-2 min-h-[110px]">
+                                <p class="text-xs font-bold text-gray-400">Audio feed offline</p>
+                            </div>
+                            <p id="audio-desc" class="text-[10px] text-gray-400 font-semibold mt-2 leading-relaxed">No acoustic anomalies registered.</p>
+                        </div>
+
+                        <!-- Card 3: Spatial Vector Trajectory -->
+                        <div class="bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest font-barlow">3. SPATIAL GEOMETRIC PATH</h4>
+                                <span class="text-[8px] bg-brandGreen/10 text-brandGreen font-bold px-1.5 py-0.5 rounded">HAWKEYE ENGINE</span>
+                            </div>
+                            <div id="geometric-path-container" class="w-full flex items-center justify-center my-1 bg-brandBlue/5 rounded-xl p-2 min-h-[110px]">
+                                <p class="text-xs font-bold text-gray-400">Hawkeye offline</p>
+                            </div>
+                            <p id="visual-desc" class="text-[10px] text-gray-400 font-semibold mt-2 leading-relaxed">No tracking path interpolated.</p>
+                        </div>
+
+                        <!-- Card 4: Premium blurred lock panel -->
+                        <div class="bg-white border border-yellow-200 rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between">
+                            <div class="absolute top-0 inset-x-0 h-1 bg-yellow-400"></div>
+                            <div class="flex items-center gap-1.5 mb-2">
+                                <span class="text-yellow-500 text-xs">🔒</span>
+                                <h4 class="text-xs font-black text-brandBlue uppercase tracking-widest font-barlow">4. SEAM-AXIS VECTOR MATRIX</h4>
+                            </div>
+                            <!-- Blurred dummy info -->
+                            <div class="my-2 filter blur-[3px] select-none text-[9px] text-gray-400 leading-relaxed font-mono">
+                                Spin Axis Rotation: 242.4 rad/s | Drift Vector: +2.4°
+                                Degradation Heatmap: Wear point 1.4m from crease
+                                Seam Position: 12-o-clock deviation 1.1°
+                            </div>
+                            <div class="mt-2 flex flex-col sm:flex-row justify-between items-center gap-2">
+                                <p class="text-[8px] text-gray-400 leading-tight">Unlock seam vector rotations and wear points</p>
+                                <button onclick="switchToTab('pricing')" class="transition-all duration-200 transform hover:scale-105 bg-yellow-400 hover:bg-yellow-500 text-brandBlue text-[9px] font-black font-barlow tracking-wider px-3 py-2 rounded-xl shadow-sm whitespace-nowrap uppercase">
+                                    Unlock Pro Passes
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right: Moment of Truth Frame -->
+                    <div class="bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-5 shadow-lg flex flex-col">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest font-barlow">DECISION LOCK FRAME</h4>
+                            <span class="text-[8px] bg-brandRed/10 text-brandRed font-bold px-1.5 py-0.5 rounded uppercase">Broadcast Camera</span>
+                        </div>
+                        <div id="moment-frame-container" class="flex-1 flex items-center justify-center bg-brandBlue/5 rounded-xl p-2 min-h-[180px]">
+                            <p class="text-xs font-bold text-gray-400">Camera feed offline</p>
+                        </div>
+                        <p id="time-desc" class="text-[10px] text-gray-400 font-bold uppercase mt-3 tracking-wider text-center">
+                            AWAITING COLLISION CALIBRATION
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB C: AUDIT REPORTS -->
+            <section id="view-reports" class="tab-view hidden bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-6 shadow-lg">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-gray-100 pb-4 mb-6 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black font-barlow tracking-wider text-brandBlue leading-none">OFFICIATING TELEMETRY AUDIT</h2>
+                        <p class="text-xs text-gray-400 font-semibold mt-1">Calibrated match parameters docket summary</p>
+                    </div>
+                    <!-- Export action buttons -->
+                    <div class="flex gap-2">
+                        <button id="download-pdf-btn" class="transition-all duration-200 transform hover:scale-105 bg-brandBlue text-white text-xs font-black tracking-wider uppercase font-barlow px-4 py-2.5 rounded-xl shadow-md flex items-center gap-1.5">
+                            <span>📄 DOWNLOAD PDF</span>
+                        </button>
+                        <button id="download-docx-btn" class="transition-all duration-200 transform hover:scale-105 bg-white border border-brandBlue text-brandBlue text-xs font-black tracking-wider uppercase font-barlow px-4 py-2.5 rounded-xl shadow-md flex items-center gap-1.5">
+                            <span>📝 DOWNLOAD DOCX</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Structured Audit Table -->
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-canvasBg text-brandBlue text-xs font-black tracking-wider uppercase font-barlow">
+                                <th class="p-4 rounded-l-xl">Telemetry Parameter</th>
+                                <th class="p-4">Description</th>
+                                <th class="p-4 rounded-r-xl">Calibration Status / Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-body" class="text-xs text-brandBlue divide-y divide-gray-100">
+                            <!-- Populated dynamically via JS -->
+                            <tr>
+                                <td colspan="3" class="p-8 text-center font-bold text-gray-400">
+                                    No scenario calculations loaded. Go to "Home Ingest" or click "Analyze Last Ball".
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB D: PRICING & PASSES -->
+            <section id="view-pricing" class="tab-view hidden flex flex-col items-center">
+                <div class="text-center max-w-lg mb-8">
+                    <h2 class="text-3xl font-black font-barlow tracking-wider text-brandBlue">CRICFLOW MEMBERSHIP PASSES</h2>
+                    <p class="text-xs text-gray-400 font-semibold mt-2 uppercase tracking-widest">
+                        Unlock premium tracking metrics and high-res broadcast exports
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl w-full">
+                    <!-- Free Tier Card -->
+                    <div class="bg-[#EBF5EE]/95 border border-emerald-200/60 rounded-2xl p-6 shadow-lg flex flex-col justify-between items-center relative overflow-hidden text-center min-h-[360px]">
+                        <div class="w-full">
+                            <span class="text-xs font-black tracking-widest text-gray-400 uppercase font-barlow block mb-2">Stadium Pass</span>
+                            <h3 class="text-2xl font-black text-brandBlue font-barlow tracking-wide">FREE TIER</h3>
+                            <div class="my-6">
+                                <span class="text-4xl font-extrabold text-brandBlue font-barlow">₹0</span>
+                                <span class="text-xs text-gray-400">/ forever</span>
+                            </div>
+                            <ul class="text-xs text-gray-500 font-semibold flex flex-col gap-3 my-6">
+                                <li>✓ Basic Snicko & Hawkeye visuals</li>
+                                <li>✓ Standard low-res docket exports</li>
+                                <li>✓ 5 daily review limit</li>
+                                <li class="opacity-30">✗ Advanced spin & seam vectors</li>
+                                <li class="opacity-30">✗ 4K broadcast-ready clip exports</li>
+                            </ul>
+                        </div>
+                        <button class="w-full py-3 bg-canvasBg text-gray-400 text-xs font-black font-barlow tracking-wider rounded-xl cursor-default uppercase">
+                            Active Tier
+                        </button>
+                    </div>
+
+                    <!-- Pro Tier Card -->
+                    <div class="bg-gradient-to-br from-brandBlue to-slate-900 text-white rounded-2xl p-6 shadow-xl flex flex-col justify-between items-center relative overflow-hidden text-center min-h-[360px] border-2 border-yellow-400">
+                        <div class="absolute top-0 right-0 bg-yellow-400 text-brandBlue text-[9px] font-black tracking-widest uppercase font-barlow px-3 py-1 rounded-bl-xl">
+                            Recommended
+                        </div>
+                        <div class="w-full">
+                            <span class="text-xs font-black tracking-widest text-white/60 uppercase font-barlow block mb-2">Unlimited Access</span>
+                            <h3 class="text-2xl font-black text-white font-barlow tracking-wide">CRICFLOW PRO</h3>
+                            <div class="my-6">
+                                <span class="text-4xl font-extrabold text-yellow-400 font-barlow">₹499</span>
+                                <span class="text-xs text-white/60">/ month</span>
+                            </div>
+                            <ul class="text-xs text-white/80 font-semibold flex flex-col gap-3 my-6">
+                                <li>✓ Unlimited match clip analyses</li>
+                                <li>✓ Live spin vector calculations & drift paths</li>
+                                <li>✓ Watermark-free 4K broadcast video downloads</li>
+                                <li>✓ Priority cloud-GPU compute pipeline</li>
+                                <li>✓ Full DOCX/PDF complete report sets</li>
+                            </ul>
+                        </div>
+                        <button onclick="window.location.href='/payment?plan=Pro&price=499'" class="transition-all duration-200 transform hover:scale-105 w-full py-3 bg-yellow-400 hover:bg-yellow-500 text-brandBlue text-xs font-black font-barlow tracking-wider rounded-xl shadow-md uppercase">
+                            🌟 Subscribe Now
+                        </button>
+                    </div>
+
+                    <!-- Elite Yearly Tier Card -->
+                    <div class="bg-gradient-to-br from-emerald-950 via-slate-900 to-black text-white rounded-2xl p-6 shadow-xl flex flex-col justify-between items-center relative overflow-hidden text-center min-h-[360px] border-2 border-brandGreen">
+                        <div class="absolute top-0 right-0 bg-brandGreen text-brandBlue text-[9px] font-black tracking-widest uppercase font-barlow px-3 py-1 rounded-bl-xl">
+                            Best Value
+                        </div>
+                        <div class="w-full">
+                            <span class="text-xs font-black tracking-widest text-brandGreen uppercase font-barlow block mb-2">Yearly Elite Pass</span>
+                            <h3 class="text-2xl font-black text-white font-barlow tracking-wide">CRICFLOW ELITE</h3>
+                            <div class="my-6">
+                                <span class="text-4xl font-extrabold text-brandGreen font-barlow">₹4,999</span>
+                                <span class="text-xs text-white/60">/ year</span>
+                            </div>
+                            <ul class="text-xs text-white/80 font-semibold flex flex-col gap-3 my-6">
+                                <li>✓ Everything in Pro (unlimited)</li>
+                                <li>✓ Raw CSV Telemetry exports & API Access</li>
+                                <li>✓ Multi-angle camera stream integration</li>
+                                <li>✓ Custom branding on PDF & DOCX reports</li>
+                                <li>✓ 24/7 Dedicated Umpire Consultation Hotline</li>
+                            </ul>
+                        </div>
+                        <button onclick="window.location.href='/payment?plan=Elite&price=4999'" class="transition-all duration-200 transform hover:scale-105 w-full py-3 bg-brandGreen hover:bg-emerald-400 text-brandBlue text-xs font-black font-barlow tracking-wider rounded-xl shadow-md uppercase">
+                            👑 Get Elite Access
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast message container -->
+    <div id="toast-msg" class="fixed bottom-6 right-6 bg-brandBlue border border-gray-700 text-white px-5 py-3 rounded-xl shadow-2xl text-xs font-bold z-[100] transform translate-y-24 opacity-0 transition-all duration-300">
+        Toast notification messages
+    </div>
+
+    <!-- Frontend logic script -->
+    <script src="/public/js/main.js"></script>
+</body>
+</html>
